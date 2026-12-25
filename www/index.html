@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Arkanoid Neon</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div class="hud-item">
+        <span class="hud-label">SCORE</span>
+        <span id="score-val" class="hud-value">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">HIGH</span>
+        <span id="high-val" class="hud-value">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">LEVEL</span>
+        <span id="level-val" class="hud-value">1</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">LIVES</span>
+        <span id="lives-val" class="hud-value">3</span>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-sound" class="icon-btn" title="Sonido" aria-label="Alternar sonido">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Pausa" aria-label="Pausar juego">⏸</button>
+      </div>
+    </header>
+
+    <main id="game-container">
+      <canvas id="game-canvas"></canvas>
+
+      <div id="overlay" class="overlay visible">
+        <div class="overlay-card">
+          <h1 id="overlay-title">ARKANOID<br><span>NEON</span></h1>
+          <p id="overlay-subtitle">Rompe todos los bloques, recoge power-ups y supera los niveles.</p>
+          <div id="overlay-stats" class="overlay-stats hidden"></div>
+
+          <section id="config-panel" class="config-panel" aria-label="Configuración inicial">
+            <div class="config-row">
+              <label class="toggle-label" for="cfg-infinite-lives">
+                <span>Vidas infinitas</span>
+                <span class="toggle-switch">
+                  <input type="checkbox" id="cfg-infinite-lives" />
+                  <span class="toggle-slider"></span>
+                </span>
+              </label>
+            </div>
+
+            <div class="config-row">
+              <span class="config-label">Nivel inicial</span>
+              <div class="level-stepper">
+                <button type="button" id="cfg-level-dec" class="step-btn" aria-label="Nivel anterior">−</button>
+                <input type="number" id="cfg-level" min="1" max="50" value="1" aria-label="Número de nivel" />
+                <button type="button" id="cfg-level-inc" class="step-btn" aria-label="Nivel siguiente">+</button>
+              </div>
+            </div>
+
+            <div class="config-block">
+              <div class="config-header">
+                <span class="config-label">Armas / combos por defecto</span>
+                <div class="preset-btns">
+                  <button type="button" id="preset-combo" class="mini-btn" title="Láser + Multibola + Expandir">Combo</button>
+                  <button type="button" id="preset-all" class="mini-btn">Todo</button>
+                  <button type="button" id="preset-none" class="mini-btn">Nada</button>
+                </div>
+              </div>
+              <div class="weapons-grid" id="cfg-weapons">
+                <button type="button" class="weapon-chip" data-weapon="E" aria-pressed="false">
+                  <span class="chip-badge badge-E">E</span><span>Expandir</span>
+                </button>
+                <button type="button" class="weapon-chip" data-weapon="L" aria-pressed="false">
+                  <span class="chip-badge badge-L">L</span><span>Láser</span>
+                </button>
+                <button type="button" class="weapon-chip" data-weapon="M" aria-pressed="false">
+                  <span class="chip-badge badge-M">M</span><span>Multibola</span>
+                </button>
+                <button type="button" class="weapon-chip" data-weapon="S" aria-pressed="false">
+                  <span class="chip-badge badge-S">S</span><span>Lenta</span>
+                </button>
+                <button type="button" class="weapon-chip" data-weapon="C" aria-pressed="false">
+                  <span class="chip-badge badge-C">C</span><span>Imán</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="config-file-row">
+              <button type="button" id="btn-cfg-save" class="file-btn">💾 Guardar fichero</button>
+              <button type="button" id="btn-cfg-load" class="file-btn">📂 Cargar fichero</button>
+              <input type="file" id="cfg-file-input" accept=".json,application/json" hidden />
+            </div>
+            <div id="cfg-status" class="cfg-status" aria-live="polite"></div>
+          </section>
+
+          <div class="overlay-actions">
+            <button id="btn-start" class="primary-btn">JUGAR</button>
+            <button id="btn-menu" class="secondary-btn hidden">CONFIGURACIÓN</button>
+          </div>
+          <div class="controls-hint">
+            <span>🖱️ Ratón / 👆 Táctil / ⬅️➡️ Teclado</span>
+            <span>Espacio / Toque: Lanzar bola y láser</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
