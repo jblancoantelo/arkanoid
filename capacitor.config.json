@@ -1,6 +1,6 @@
 {
   "appId": "com.arkanoid.neon",
-  "appName": "Arkanoid Neon",
+  "appName": "Arkanoid",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
