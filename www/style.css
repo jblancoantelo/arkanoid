@@ -459,3 +459,10 @@ html, body {
   font-size: 11px;
   color: #8296ba;
 }
+
+.overlay-card .menu-foot {
+  margin-top: 8px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #6f83a8;
+}

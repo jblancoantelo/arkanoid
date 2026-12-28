@@ -1,0 +1,84 @@
+# Desarrollo
+
+Guía técnica de Arkanoid Neon: requisitos, comandos, estructura, compilación Android y tecnologías. Las reglas de versión, changelog y publicación están en [`AGENTS.md`](../AGENTS.md); el funcionamiento de CI, Pages y releases, en [`publicacion.md`](publicacion.md).
+
+## Requisitos
+
+- **Node.js** 20 o superior (probado con Node 24) y npm.
+- Para compilar Android: **JDK 21**, **Android SDK** con la plataforma **35** y *build-tools* 35, y la variable de entorno `ANDROID_HOME` (o `ANDROID_SDK_ROOT`) apuntando al SDK. Gradle se descarga solo mediante el wrapper incluido.
+
+## Web
+
+```bash
+npm install
+npm run serve        # sirve www/ en http://localhost:5173
+```
+
+No hay paso de compilación: `www/` es la aplicación final y puede servirse desde cualquier alojamiento estático. No incluye *service worker* ni manifiesto PWA; el juego funciona sin conexión una vez cargados los archivos.
+
+Para comprobar que todo está en orden antes de subir cambios:
+
+```bash
+npm run check        # sintaxis, recursos de index.html, Capacitor, Android y changelog
+```
+
+## Estructura del proyecto
+
+```
+├── www/                       Aplicación web (HTML5 + Canvas 2D + JavaScript sin bundler)
+│   ├── index.html             Estructura del HUD, canvas, overlay y panel de configuración
+│   ├── style.css              Estilos, panel de configuración y adaptación móvil
+│   └── game.js                Lógica completa: niveles, ladrillos, pala, bolas, láseres, power-ups, configuración, audio y controles
+├── android/                   Proyecto nativo generado por Capacitor
+│   └── app/src/main/          Manifest, MainActivity, recursos, iconos y splash
+├── docs/
+│   ├── desarrollo.md          Esta guía: requisitos, estructura, Android y tecnologías
+│   └── publicacion.md         CI, GitHub Pages y releases del APK
+├── tools/
+│   ├── check.mjs              Comprobaciones de sintaxis, recursos, Capacitor, Android y changelog (npm run check)
+│   └── bump-version.mjs       Sube la versión en npm, Android y el pie del menú (npm run bump)
+├── .github/workflows/
+│   ├── ci.yml                 Integración continua: comprueba la web en cada push a main y en cada PR
+│   ├── deploy-pages.yml       Publica www/ en GitHub Pages cuando CI termina bien en main
+│   └── release-apk.yml        Compila y publica el APK en releases (versión nueva en main, tags v* o manual)
+├── AGENTS.md                  Reglas de versión, changelog y publicación
+├── CHANGELOG.md               Historial de cambios
+├── capacitor.config.json      Configuración de Capacitor
+├── package.json               Scripts de desarrollo y compilación
+└── LICENSE                    GNU AGPL v3
+```
+
+## APK Android
+
+```bash
+npm install
+npm run apk
+```
+
+El script `apk` ejecuta `npx cap sync android` (copia `www/` al proyecto nativo) y `gradlew.bat assembleDebug`. El resultado queda en `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+También puedes ejecutar los pasos por separado:
+
+```bash
+npm run cap:sync
+npm run apk:debug
+```
+
+En Linux o macOS, el paso de Gradle equivalente es `cd android && ./gradlew assembleDebug`.
+
+Notas sobre Android:
+
+- Paquete `com.arkanoid.neon`, `minSdk 24`, `compileSdk 35` y `targetSdk 35`.
+- `MainActivity` extiende `BridgeActivity` sin personalizaciones. La app usa el plugin `@capacitor/filesystem` para guardar y leer `arkanoid-config.json` en el directorio `DATA`; en la web, la configuración se descarga o se carga mediante un `<input type="file">`.
+- El APK se firma con la **clave de depuración** de Android: sirve para instalar y probar en cualquier dispositivo, pero para publicar en Google Play hay que generar un *release* firmado con una clave propia (`./gradlew assembleRelease`).
+- Si cambias `www/`, vuelve a ejecutar `npm run apk` para regenerar el APK.
+- La versión de Android (`versionName`) y el `versionCode` los actualiza `npm run bump`; no se editan a mano.
+
+## Tecnologías
+
+- **Canvas 2D** con resolución lógica de 480 × 760 escalada con *letterbox* al contenedor; efecto de sacudida al romper ladrillos y al perder una vida.
+- **JavaScript clásico en un único script** (`game.js`), sin framework, módulos ES ni empaquetador.
+- **DOM y CSS** para el HUD, el overlay de menú/pausa/nivel superado/fin y el panel de configuración; adaptación móvil con `@media`.
+- **WebAudio** para todos los efectos de sonido, sintetizados en tiempo real.
+- **localStorage** para el récord (`arkanoid_neon_highscore_v1`) y la configuración (`arkanoid_neon_config_v1`); en Android, además, fichero `arkanoid-config.json` mediante Capacitor Filesystem.
+- **Capacitor 8** y `@capacitor/filesystem` para empaquetar la web como aplicación Android.

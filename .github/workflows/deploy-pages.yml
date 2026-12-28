@@ -1,0 +1,51 @@
+name: Desplegar en GitHub Pages
+
+on:
+  # Se lanza cuando el workflow de CI termina en main; si falla, no se publica.
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Preparar la web
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v6
+
+      # La web es estática (HTML + Canvas + JavaScript): no necesita compilación.
+      # Todos los recursos usan rutas relativas, así que funciona en /arkanoid/.
+      - name: Empaquetar la web
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: www
+
+  deploy:
+    name: Publicar
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

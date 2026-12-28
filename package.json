@@ -1,10 +1,16 @@
 {
   "name": "arkanoid-neon",
-  "version": "1.0.1",
-  "description": "Arkanoid Neon HTML5 & Android game",
+  "version": "1.0.2",
+  "private": true,
+  "description": "Arkanoid Neon: juego de romper ladrillos con estética neón. Web y Android.",
   "scripts": {
+    "check": "node tools/check.mjs",
+    "bump": "node tools/bump-version.mjs",
+    "serve": "npx --yes serve www -l 5173",
     "build": "echo \"Static web assets in www/\"",
-    "cap:sync": "npx cap sync android"
+    "cap:sync": "npx cap sync android",
+    "apk:debug": "cd android && gradlew.bat assembleDebug",
+    "apk": "npm run cap:sync && npm run apk:debug"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
