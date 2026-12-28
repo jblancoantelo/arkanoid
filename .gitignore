@@ -1,13 +1,28 @@
+# Dependencias y artefactos de Node
 node_modules/
+npm-debug.log*
+*.log
+
+# Android (Gradle y Capacitor)
 android/.gradle/
 android/build/
 android/app/build/
+android/release/
 android/local.properties
-android/capacitor-cordova-android-plugins/build/
-android/app/release/
+android/capacitor-cordova-android-plugins/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+android/.idea/
+android/.navigation/
+android/captures/
+android/*.iml
 *.apk
-*.iml
+*.aab
+
+# Editores y sistema
 .idea/
+.vscode/
 .DS_Store
 Thumbs.db
-*.log
