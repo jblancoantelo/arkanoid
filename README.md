@@ -78,6 +78,12 @@ La configuración se conserva entre sesiones en `localStorage` y, en Android, ta
 - El botón de sonido silencia o reactiva todos los efectos.
 - Solo se guardan el récord y la configuración en el dispositivo; no hay cuentas, backend ni telemetría.
 
+## Novedades y actualizaciones
+
+- El botón **NOVEDADES** del menú abre el centro de actualizaciones: versión instalada, notas de esa versión extraídas de `CHANGELOG.md`, historial completo desplegable y botón **Buscar actualización**.
+- En la web descarga la nueva compilación con el service worker y recarga la página; en el APK consulta la última release de GitHub y abre la descarga del `Arkanoid-vX.Y.Z.apk` en el navegador.
+- El botón muestra un indicador dorado cuando hay una actualización disponible. No hay comprobaciones automáticas en segundo plano.
+
 ---
 
 ## Documentación

@@ -9,13 +9,14 @@ El repositorio incluye tres workflows en `.github/workflows/`:
 | Workflow | Se ejecuta cuando… | Qué hace |
 | --- | --- | --- |
 | **CI** (`ci.yml`) | Push a `main` o pull request | Instala dependencias con `npm ci` y ejecuta `npm run check`. |
-| **Desplegar en GitHub Pages** (`deploy-pages.yml`) | El workflow CI termina en `main` (o a mano) | Empaqueta `www/` y lo publica en GitHub Pages. Si CI falla, no publica. |
+| **Desplegar en GitHub Pages** (`deploy-pages.yml`) | El workflow CI termina en `main` (o a mano) | Genera `www/version.json`, empaqueta `www/` y lo publica en GitHub Pages. Si CI falla, no publica. |
 | **Compilar y publicar APK** (`release-apk.yml`) | Push a `main` con una versión nueva en `package.json` (lo habitual tras `npm run bump`), push de una etiqueta `v*` o a mano | Lee la versión, calcula `vX.Y.Z` y, si esa release no existe, sincroniza Capacitor, compila el APK de depuración y la crea con `Arkanoid-vX.Y.Z.apk`. Si se empuja la etiqueta `v*` o se lanza a mano, reemplaza el APK aunque la release ya exista. |
 
 ## Web en GitHub Pages
 
 - Dirección: <https://jblancoantelo.github.io/arkanoid/>
-- La web usa **rutas relativas** en `index.html`, así que funciona igual en la raíz de un dominio que en la subruta `/arkanoid/`.
+- La web usa **rutas relativas** en `index.html`, el service worker y `sw.js`, así que funciona igual en la raíz de un dominio que en la subruta `/arkanoid/` (el *service worker* queda con ámbito `/arkanoid/`).
+- Antes de empaquetar `www/`, el workflow ejecuta `node tools/write-version.mjs` para escribir `www/version.json` con la versión de `package.json` y la fecha del despliegue. La app consulta ese fichero sin caché para avisar de que hay una versión nueva; el service worker cambia el nombre de su caché en cada `npm run bump` y espera a que el usuario pulse **Descargar actualización**.
 - En este repositorio ya está activado (**Settings → Pages → Build and deployment → Source: GitHub Actions**); si se recrea el repositorio, basta con activarlo así una vez. A partir de ahí, cada push a `main` que pase el CI se publica solo. También puedes lanzar el despliegue manualmente desde **Actions → Desplegar en GitHub Pages → Run workflow**.
 
 ## APK en GitHub Releases

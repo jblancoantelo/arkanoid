@@ -31,6 +31,49 @@ Formato de cada entrada:
 
 La entrada **1.0.0** agrupa los commits de la publicación inicial.
 
+## [2026-12-29] — Notas de versión, historial y actualizaciones en web y APK
+
+| Cambio | Detalle |
+|--------|---------|
+| `www/index.html` | Nuevo botón «NOVEDADES» en el menú con indicador de actualización y panel modal con versión instalada, notas, historial y acciones |
+| `www/js/update.js` | Comprobación de actualizaciones: `version.json` y service worker en web; release más reciente de GitHub y descarga del APK con el plugin Browser en Android |
+| `www/js/news.js` | Render de las notas de la versión instalada y del historial desde `changelog-data.js`, y control del panel de novedades |
+| `www/js/changelog-data.js` | Notas del changelog incrustadas como módulo ES, generadas desde `CHANGELOG.md` |
+| `www/js/version.js` | Versión y fecha de compilación incrustadas, gestionadas por `npm run bump` |
+| `www/sw.js` | Service worker con caché versionada, activación manual mediante `SKIP_WAITING` y `version.json` siempre desde la red |
+| `www/style.css` | Estilos del panel de novedades, tablas del changelog, estados de actualización y aviso del menú |
+| `tools/build-meta.mjs`, `tools/write-version.mjs` | Generación reproducible de `changelog-data.js` y `version.json` |
+| `tools/bump-version.mjs`, `tools/check.mjs` | El bump actualiza `version.js`, `version.json`, la caché del service worker y el changelog incrustado; el check verifica su coherencia |
+| `.github/workflows/deploy-pages.yml` | Genera `version.json` con la fecha de despliegue antes de publicar |
+| `package.json`, `package-lock.json`, `android/app/capacitor.build.gradle`, `android/capacitor.settings.gradle` | Nuevo script `meta` y plugin `@capacitor/browser` para abrir la descarga del APK |
+| `README.md`, `docs/desarrollo.md`, `docs/publicacion.md` | Documentación de novedades, actualizaciones y ficheros nuevos |
+| `CHANGELOG.md` | Nueva entrada para esta versión |
+| `package.json`, `package-lock.json`, `android/app/build.gradle`, `www/index.html` | Versión 1.0.2 → 1.1.0 (`versionName` `1.1.0`, `versionCode` 4 y pie del menú `v1.1.0`) |
+
+### Añadido
+- **Novedades de la versión actual**: el panel muestra la versión instalada, su fecha de compilación y las notas de esa versión extraídas de `CHANGELOG.md`.
+- **Historial completo**: sección desplegable con todas las versiones del changelog, de la más reciente a la más antigua.
+- **Buscar actualización**:
+  - En la web: consulta `version.json` sin caché, fuerza `reg.update()` del service worker y avisa si hay una compilación nueva esperando; el botón **Descargar actualización** activa el service worker nuevo y recarga la página.
+  - En el APK: consulta la última release de GitHub, compara versiones semver y el botón **Descargar APK** abre la descarga del `Arkanoid-vX.Y.Z.apk` en el navegador del dispositivo.
+- Indicador dorado en el botón **NOVEDADES** del menú cuando hay una actualización disponible.
+
+### Cambiado
+- La web incorpora un service worker que precarga los recursos para funcionar sin conexión; no se activa solo al instalarse, sino que espera a que el usuario decida actualizar.
+- La caché del service worker se llama `arkanoid-neon-vX.Y.Z` y se actualiza automáticamente en cada `npm run bump`.
+- El historial que se muestra en la app se genera con `npm run meta` (y automáticamente en el bump) a partir de `CHANGELOG.md`.
+
+### Por qué hacía falta
+- Los usuarios no tenían forma de consultar qué incluye la versión que están usando ni el historial de cambios.
+- En la web no había ninguna comprobación visible de versiones nuevas; en el APK no existía ningún aviso ni enlace de descarga de la última release.
+
+### Qué se hizo
+- Se adaptó el sistema de novedades y actualizaciones de Vanguardia Nebular a la web estática sin bundler de Arkanoid Neon, con un panel modal accesible desde el menú y un módulo ES para la lógica de actualizaciones.
+- Se generan `www/js/changelog-data.js` y `www/version.json` de forma reproducible, y `npm run check` falla si no coinciden con `CHANGELOG.md` y `package.json`.
+- Verificado con `npm run check`.
+
+- Versión **1.1.0**.
+
 ## [2026-12-28] — Estructura documental, changelog versionado y publicación automática
 
 | Cambio | Detalle |

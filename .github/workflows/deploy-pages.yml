@@ -31,6 +31,10 @@ jobs:
       - name: Configurar Pages
         uses: actions/configure-pages@v6
 
+      # Escribe www/version.json con la versión de package.json y la fecha del despliegue.
+      - name: Generar versión web
+        run: node tools/write-version.mjs
+
       # La web es estática (HTML + Canvas + JavaScript): no necesita compilación.
       # Todos los recursos usan rutas relativas, así que funciona en /arkanoid/.
       - name: Empaquetar la web

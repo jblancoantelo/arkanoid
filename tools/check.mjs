@@ -86,6 +86,42 @@ try {
   const footerVersion = /<p class="menu-foot">v(\d+\.\d+\.\d+)/.exec(html)?.[1];
   if (footerVersion === pkg.version) ok('www/index.html muestra la versión v' + footerVersion);
   else fail(`www/index.html muestra la versión ${footerVersion ?? '(ninguna)'} y package.json ${pkg.version}`);
+
+  // Metadatos de versión y actualizaciones incrustados en la app
+  const versionJs = readFileSync(join(WWW, 'js', 'version.js'), 'utf8');
+  const versionConst = /export const APP_VERSION = '([^']+)'/.exec(versionJs);
+  if (versionConst && versionConst[1] === pkg.version) ok(`www/js/version.js declara v${pkg.version}`);
+  else fail(`www/js/version.js debe declarar APP_VERSION '${pkg.version}' (ejecuta npm run bump)`);
+
+  if (existsSync(join(WWW, 'version.json'))) {
+    const versionJson = JSON.parse(readFileSync(join(WWW, 'version.json'), 'utf8'));
+    if (versionJson.version === pkg.version) ok(`www/version.json coincide con v${pkg.version}`);
+    else fail(`www/version.json (${versionJson.version}) no coincide con package.json (${pkg.version})`);
+  } else {
+    fail('falta www/version.json (se genera con npm run bump)');
+  }
+
+  const sw = readFileSync(join(WWW, 'sw.js'), 'utf8');
+  const cacheConst = /const CACHE = '([^']+)'/.exec(sw);
+  const expectedCache = `arkanoid-neon-v${pkg.version}`;
+  if (cacheConst && cacheConst[1] === expectedCache) ok(`caché del service worker: ${expectedCache}`);
+  else fail(`sw.js debe usar CACHE = '${expectedCache}' (ejecuta npm run bump)`);
+
+  const assetsBlock = sw.match(/const\s+ASSETS\s*=\s*\[([\s\S]*?)\];/);
+  if (!assetsBlock) {
+    fail('no se encontró la lista ASSETS en sw.js');
+  } else {
+    const entries = [...assetsBlock[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
+    for (const entry of entries) {
+      if (entry === './') continue;
+      const rel = entry.replace(/^\.\//, '');
+      if (!existsSync(join(WWW, rel))) fail('sw.js precachea un archivo inexistente: ' + entry);
+    }
+  }
+
+  const meta = spawnSync(process.execPath, [join(ROOT, 'tools', 'build-meta.mjs'), '--check'], { encoding: 'utf8' });
+  if (meta.status === 0) ok('www/js/changelog-data.js está al día con CHANGELOG.md');
+  else fail('www/js/changelog-data.js está desactualizado; ejecuta npm run meta');
 } catch (e) {
   fail('versión y changelog: ' + e.message);
 }
