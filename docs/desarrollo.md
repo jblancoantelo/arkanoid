@@ -14,7 +14,7 @@ npm install
 npm run serve        # sirve www/ en http://localhost:5173
 ```
 
-No hay paso de compilación: `www/` es la aplicación final y puede servirse desde cualquier alojamiento estático. No incluye *service worker* ni manifiesto PWA; el juego funciona sin conexión una vez cargados los archivos.
+No hay paso de compilación: `www/` es la aplicación final y puede servirse desde cualquier alojamiento estático. El *service worker* solo se registra cuando no se ejecuta dentro de Capacitor, de modo que la web funciona sin conexión tras la primera visita; no incluye manifiesto PWA.
 
 Para comprobar que todo está en orden antes de subir cambios:
 
@@ -26,17 +26,26 @@ npm run check        # sintaxis, recursos de index.html, Capacitor, Android y ch
 
 ```
 ├── www/                       Aplicación web (HTML5 + Canvas 2D + JavaScript sin bundler)
-│   ├── index.html             Estructura del HUD, canvas, overlay y panel de configuración
-│   ├── style.css              Estilos, panel de configuración y adaptación móvil
-│   └── game.js                Lógica completa: niveles, ladrillos, pala, bolas, láseres, power-ups, configuración, audio y controles
+│   ├── index.html             Estructura del HUD, canvas, overlay, panel de configuración y panel de novedades
+│   ├── style.css              Estilos, panel de configuración, novedades y adaptación móvil
+│   ├── game.js                Lógica completa: niveles, ladrillos, pala, bolas, láseres, power-ups, configuración, audio y controles
+│   ├── sw.js                  Service worker (caché sin conexión; solo en la versión web)
+│   ├── version.json           Versión publicada para que la web detecte actualizaciones (no se cachea)
+│   └── js/
+│       ├── version.js         Versión y fecha de compilación incrustadas (npm run bump)
+│       ├── changelog-data.js  Notas del changelog generadas desde CHANGELOG.md (tools/build-meta.mjs)
+│       ├── update.js          Comprobación de actualizaciones: service worker (web) y releases de GitHub (APK)
+│       └── news.js            Panel de novedades, historial de versiones y estados de actualización
 ├── android/                   Proyecto nativo generado por Capacitor
 │   └── app/src/main/          Manifest, MainActivity, recursos, iconos y splash
 ├── docs/
 │   ├── desarrollo.md          Esta guía: requisitos, estructura, Android y tecnologías
 │   └── publicacion.md         CI, GitHub Pages y releases del APK
 ├── tools/
-│   ├── check.mjs              Comprobaciones de sintaxis, recursos, Capacitor, Android y changelog (npm run check)
-│   └── bump-version.mjs       Sube la versión en npm, Android y el pie del menú (npm run bump)
+│   ├── check.mjs              Comprobaciones de sintaxis, recursos, service worker, Capacitor, Android y changelog (npm run check)
+│   ├── bump-version.mjs       Sube la versión en npm, Android, la web, el service worker y el changelog incrustado (npm run bump)
+│   ├── build-meta.mjs         Genera www/js/changelog-data.js desde CHANGELOG.md (npm run meta)
+│   └── write-version.mjs      Escribe www/version.json en el despliegue
 ├── .github/workflows/
 │   ├── ci.yml                 Integración continua: comprueba la web en cada push a main y en cada PR
 │   ├── deploy-pages.yml       Publica www/ en GitHub Pages cuando CI termina bien en main
@@ -77,8 +86,9 @@ Notas sobre Android:
 ## Tecnologías
 
 - **Canvas 2D** con resolución lógica de 480 × 760 escalada con *letterbox* al contenedor; efecto de sacudida al romper ladrillos y al perder una vida.
-- **JavaScript clásico en un único script** (`game.js`), sin framework, módulos ES ni empaquetador.
+- **JavaScript clásico** para el juego (`game.js`) y **módulos ES** solo para versión, changelog y actualizaciones (`www/js/`), sin framework ni empaquetador.
+- **Service worker** propio (`www/sw.js`) en la versión web para funcionar sin conexión y detectar nuevas publicaciones; en el APK no se registra.
 - **DOM y CSS** para el HUD, el overlay de menú/pausa/nivel superado/fin y el panel de configuración; adaptación móvil con `@media`.
 - **WebAudio** para todos los efectos de sonido, sintetizados en tiempo real.
 - **localStorage** para el récord (`arkanoid_neon_highscore_v1`) y la configuración (`arkanoid_neon_config_v1`); en Android, además, fichero `arkanoid-config.json` mediante Capacitor Filesystem.
-- **Capacitor 8** y `@capacitor/filesystem` para empaquetar la web como aplicación Android.
+- **Capacitor 8**, `@capacitor/filesystem` para la configuración local y `@capacitor/browser` para abrir la descarga del APK en las actualizaciones.

@@ -2,6 +2,7 @@
 // Uso: npm run bump [patch|minor|major]   (por defecto: patch)
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,6 +18,7 @@ if (!['patch', 'minor', 'major'].includes(kind)) {
 
 const pkg = JSON.parse(read('package.json'));
 const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(pkg.version);
+const buildTime = new Date().toISOString();
 if (!match) {
   console.error(`Versión no válida en package.json: ${pkg.version}`);
   process.exit(1);
@@ -69,6 +71,44 @@ if (existsSync(join(ROOT, htmlPath))) {
   } else {
     write(htmlPath, updated);
   }
+}
+
+// Versión que lleva incrustada la app (web y APK) para comparar actualizaciones.
+const versionPath = 'www/js/version.js';
+if (existsSync(join(ROOT, versionPath))) {
+  write(
+    versionPath,
+    `// ============================================================
+//  ARKANOID NEON · Versión instalada
+//  La versión y la fecha las actualiza \`npm run bump\`.
+// ============================================================
+
+export const APP_VERSION = '${next}';
+export const BUILD_TIME = '${buildTime}';
+`,
+  );
+}
+
+// version.json lo consulta la web para detectar versiones nuevas.
+if (existsSync(join(ROOT, 'www'))) {
+  write('www/version.json', `${JSON.stringify({ version: next, buildTime }, null, 2)}\n`);
+}
+
+// La caché del service worker lleva la versión para que el navegador detecte
+// que hay un sw.js nuevo en cada publicación.
+const swPath = 'www/sw.js';
+if (existsSync(join(ROOT, swPath))) {
+  const sw = read(swPath);
+  const updated = sw.replace(/const CACHE = '[^']*';/, `const CACHE = 'arkanoid-neon-v${next}';`);
+  if (updated === sw) console.warn('Aviso: no se encontró la constante CACHE en www/sw.js');
+  else write(swPath, updated);
+}
+
+// Regenera las notas del changelog que van incrustadas en la app.
+const meta = spawnSync(process.execPath, [join(ROOT, 'tools', 'build-meta.mjs')], { stdio: 'inherit' });
+if (meta.status !== 0) {
+  console.error('No se pudo generar www/js/changelog-data.js');
+  process.exit(1);
 }
 
 console.log(`Versión: ${match[0]} → ${next}`);
