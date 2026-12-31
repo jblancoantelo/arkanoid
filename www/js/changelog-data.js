@@ -1,6 +1,77 @@
 // Fichero generado por tools/build-meta.mjs a partir de CHANGELOG.md. No editar a mano.
 export const CHANGELOG_ENTRIES = [
   {
+    "date": "2026-12-31",
+    "title": "Nuevos niveles y bloques en movimiento",
+    "version": "1.2.0",
+    "rows": [
+      [
+        "Cambio",
+        "Detalle"
+      ],
+      [
+        "`www/game.js`",
+        "Seis niveles nuevos (11 a 16); `LEVEL_MOTION` con filas de ladrillos que oscilan en horizontal y en vertical; `updateMovingBricks` y `normalizeBallVelocity`; colisiones de bola y láser contra ladrillos móviles; doble flecha de dirección en el dibujo"
+      ],
+      [
+        "`README.md`",
+        "Documentados los 16 diseños de nivel, los niveles nuevos y el funcionamiento de los bloques en movimiento"
+      ],
+      [
+        "`CHANGELOG.md`",
+        "Nueva entrada para esta versión"
+      ],
+      [
+        "`package.json`, `package-lock.json`, `android/app/build.gradle`, `www/index.html`",
+        "Versión 1.1.0 → 1.2.0 (`versionName` `1.2.0`, `versionCode` 5 y pie del menú `v1.2.0`)"
+      ],
+      [
+        "`www/js/version.js`, `www/version.json`, `www/sw.js`, `www/js/changelog-data.js`",
+        "Metadatos, caché del service worker y notas incrustadas regenerados por `npm run bump`"
+      ]
+    ],
+    "items": [],
+    "paragraphs": [],
+    "groups": [
+      {
+        "title": "Añadido",
+        "items": [
+          "**Niveles 11 a 16**: Cruce de Neones, Filas que se mecen, Ascensor Vertical, Diamante Roto, Órbita Doble y Núcleo Galáctico.",
+          "**Bloques en movimiento** en los niveles 12, 13, 15 y 16: filas que se mecen en horizontal (con desfase entre filas) y bloques que suben y bajan en vertical.",
+          "La bola rebota usando la velocidad del ladrillo en movimiento y conserva su rapidez; los ladrillos móviles muestran una doble flecha tenue con su dirección."
+        ],
+        "paragraphs": [],
+        "rows": []
+      },
+      {
+        "title": "Cambiado",
+        "items": [
+          "El total de diseños de nivel pasa de 10 a 16; los ciclos y el aumento de dureza por vuelta siguen funcionando igual."
+        ],
+        "paragraphs": [],
+        "rows": []
+      },
+      {
+        "title": "Por qué hacía falta",
+        "items": [
+          "Con 10 niveles el juego se quedaba corto y todos los muros eran estáticos."
+        ],
+        "paragraphs": [],
+        "rows": []
+      },
+      {
+        "title": "Qué se hizo",
+        "items": [
+          "Se añadió `LEVEL_MOTION`, indexado por el número de nivel dentro del ciclo, con reglas por filas (`axis`, `amp`, `period`, `phase` y `phaseStep`).",
+          "`loadLevel` guarda la posición base y los parámetros de movimiento de cada ladrillo; `updateMovingBricks` aplica la oscilación senoidal y guarda la velocidad del ladrillo para las colisiones.",
+          "Se ajustaron las amplitudes para que ningún ladrillo salga del área de juego ni se solape con otro, y se comprobó con una simulación automática de los niveles nuevos."
+        ],
+        "paragraphs": [],
+        "rows": []
+      }
+    ]
+  },
+  {
     "date": "2026-12-29",
     "title": "Notas de versión, historial y actualizaciones en web y APK",
     "version": "1.1.0",

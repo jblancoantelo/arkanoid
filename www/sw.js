@@ -2,7 +2,7 @@
 // La caché lleva la versión publicada: `npm run bump` actualiza CACHE para que
 // el navegador detecte el service worker nuevo. La activación es manual:
 // la app avisa y el usuario decide cuándo descargar la actualización.
-const CACHE = 'arkanoid-neon-v1.1.0';
+const CACHE = 'arkanoid-neon-v1.2.0';
 const ASSETS = [
   './',
   './index.html',

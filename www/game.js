@@ -351,8 +351,98 @@
       'SMYYYYYYMS',
       'SOOOOOOOOS',
       'SRR.MM.RRS'
+    ],
+    // Nivel 11: Cruce de Neones
+    [
+      'PP......PP',
+      '.BB....BB.',
+      '..CCCCCC..',
+      '.SSSSSSSS.',
+      '..GGGGGG..',
+      '.YY....YY.',
+      'RR......RR',
+      '.M......M.'
+    ],
+    // Nivel 12: Filas que se mecen (filas alternas en movimiento horizontal)
+    [
+      '..RRRRRR..',
+      '.YYYYYYYY.',
+      '..GGGGGG..',
+      '.CCCCCCCC.',
+      '..BBBBBB..',
+      '.PPPPPPPP.',
+      '..SSSSSS..',
+      '.M......M.'
+    ],
+    // Nivel 13: Ascensor Vertical (bloque inferior en movimiento vertical)
+    [
+      'SSSSSSSSSS',
+      '.CCCCCCCC.',
+      '..GGGGGG..',
+      '..........',
+      '..YYYYYY..',
+      '..BBBBBB..',
+      '..PPPPPP..',
+      '..RRRRRR..'
+    ],
+    // Nivel 14: Diamante Roto
+    [
+      '....RR....',
+      '...ROOR...',
+      '..ROYYOR..',
+      '.ROYGGYOR.',
+      '.ROYGGYOR.',
+      '..ROYYOR..',
+      '...ROOR...',
+      '....RR....'
+    ],
+    // Nivel 15: Órbita Doble (filas que se mecen y ascensor vertical)
+    [
+      'BBBBBBBBBB',
+      '..........',
+      '.CCCCCCCC.',
+      '..........',
+      '..SSSSSS..',
+      '..YYYYYY..',
+      '..PPPPPP..',
+      '..RRRRRR..'
+    ],
+    // Nivel 16: Núcleo Galáctico (movimiento horizontal y vertical combinados)
+    [
+      'SSSSSSSSSS',
+      '.PP....PP.',
+      '..B.MM.B..',
+      '..CCCCCC..',
+      '..........',
+      'RRRRRRRRRR',
+      '.GGGGGGGG.',
+      '..YYYYYY..'
     ]
   ];
+
+  // Movimiento de ladrillos por nivel (clave = número de nivel dentro del ciclo).
+  // Cada regla aplica a las filas indicadas: 'x' mece la fila en horizontal y 'y' la
+  // desplaza en vertical. `phaseStep` desfasa las filas entre sí en los movimientos
+  // horizontales; las filas que se mueven en vertical comparten fase para no solaparse.
+  const LEVEL_MOTION = {
+    12: [
+      { rows: [0, 2, 4, 6], axis: 'x', amp: 44, period: 3.6, phase: 0, phaseStep: 0.9 },
+      { rows: [1, 3, 5, 7], axis: 'x', amp: 30, period: 2.9, phase: 1.7, phaseStep: -1.1 }
+    ],
+    13: [
+      { rows: [4, 5, 6, 7], axis: 'y', amp: 22, period: 3.4, phase: 0 }
+    ],
+    15: [
+      { rows: [0], axis: 'x', amp: 14, period: 3.2, phase: 0 },
+      { rows: [2], axis: 'x', amp: 34, period: 2.6, phase: 1.4 },
+      { rows: [4, 5, 6, 7], axis: 'y', amp: 20, period: 3.6, phase: 0 }
+    ],
+    16: [
+      { rows: [1], axis: 'x', amp: 28, period: 3.0, phase: 0.4 },
+      { rows: [3], axis: 'x', amp: 40, period: 2.4, phase: 1.5 },
+      { rows: [5, 6, 7], axis: 'y', amp: 18, period: 3.8, phase: 0 }
+    ]
+  };
 
   const POWERUP_DEFS = [
     { type: 'E', label: 'EXPAND', color: '#00e5ff' },
@@ -369,6 +459,7 @@
     highScore: Number(localStorage.getItem(STORAGE_KEY) || 0),
     level: 1,
     lives: 3,
+    levelTime: 0,
     shake: 0,
     keys: { left: false, right: false },
     paddle: {
@@ -480,7 +571,14 @@
     state.bricks = [];
     state.powerups = [];
     state.lasers = [];
-    const layout = LEVELS[(levelNum - 1) % LEVELS.length];
+    state.levelTime = 0;
+    const cycleIndex = (levelNum - 1) % LEVELS.length;
+    const layout = LEVELS[cycleIndex];
+    const motionRules = LEVEL_MOTION[cycleIndex + 1] || [];
+    const rowMotion = new Map();
+    for (const rule of motionRules) {
+      for (const row of rule.rows) rowMotion.set(row, rule);
+    }
     const cols = 10;
     const padX = 16;
     const gap = 5;
@@ -491,15 +589,31 @@
     const extraHp = Math.floor((levelNum - 1) / LEVELS.length);
 
     layout.forEach((rowStr, r) => {
+      const rule = rowMotion.get(r);
       for (let c = 0; c < cols; c++) {
         const ch = rowStr[c];
         if (!ch || ch === '.') continue;
         const def = BRICK_TYPES[ch];
         if (!def) continue;
         const hp = Number.isFinite(def.hp) ? def.hp + extraHp : Infinity;
+        const baseX = padX + c * (brickW + gap);
+        const baseY = startY + r * (brickH + gap);
+        const motion = rule
+          ? {
+              axis: rule.axis,
+              amp: rule.amp,
+              omega: (Math.PI * 2) / rule.period,
+              phase: (rule.phase || 0) + (rule.phaseStep || 0) * r
+            }
+          : null;
         state.bricks.push({
-          x: padX + c * (brickW + gap),
-          y: startY + r * (brickH + gap),
+          x: baseX,
+          y: baseY,
+          baseX,
+          baseY,
+          vx: 0,
+          vy: 0,
+          motion,
           w: brickW,
           h: brickH,
           color: def.color,
@@ -732,8 +846,51 @@
     }
   }
 
+  // Mueve los ladrillos con oscilación senoidal y guarda su velocidad para
+  // que la bola rebote también con el movimiento del ladrillo.
+  function updateMovingBricks(dt) {
+    state.levelTime += dt;
+    for (const br of state.bricks) {
+      if (!br.motion) continue;
+      const m = br.motion;
+      const angle = state.levelTime * m.omega + m.phase;
+      const offset = Math.sin(angle) * m.amp;
+      const vel = Math.cos(angle) * m.amp * m.omega;
+      if (m.axis === 'x') {
+        br.x = Math.max(1, Math.min(LOGICAL_WIDTH - br.w - 1, br.baseX + offset));
+        br.y = br.baseY;
+        br.vx = vel;
+        br.vy = 0;
+      } else {
+        br.x = br.baseX;
+        br.y = br.baseY + offset;
+        br.vx = 0;
+        br.vy = vel;
+      }
+    }
+  }
+
+  // Mantiene la velocidad de la bola tras chocar con un ladrillo en movimiento
+  // y evita trayectorias casi horizontales que la dejarían atrapada.
+  function normalizeBallVelocity(b) {
+    const speed = Math.hypot(b.vx, b.vy);
+    if (!speed) return;
+    const target = b.speed || speed;
+    let vx = (b.vx / speed) * target;
+    let vy = (b.vy / speed) * target;
+    const minVy = target * 0.22;
+    if (Math.abs(vy) < minVy) {
+      vy = (vy >= 0 ? 1 : -1) * minVy;
+      vx = (vx >= 0 ? 1 : -1) * Math.sqrt(Math.max(0, target * target - minVy * minVy));
+    }
+    b.vx = vx;
+    b.vy = vy;
+  }
+
   function update(dt) {
     if (state.mode !== 'playing') return;
+
+    updateMovingBricks(dt);
 
     const p = state.paddle;
 
@@ -827,10 +984,28 @@
           const minOverlapY = Math.min(overlapTop, overlapBottom);
 
           if (minOverlapX < minOverlapY) {
-            b.vx = -b.vx;
+            // Rebote en cara lateral; se saca la bola del ladrillo y se suma
+            // la velocidad del ladrillo si se está moviendo.
+            if (overlapLeft < overlapRight) {
+              b.x -= overlapLeft;
+              b.vx = -Math.abs(b.vx);
+            } else {
+              b.x += overlapRight;
+              b.vx = Math.abs(b.vx);
+            }
+            if (br.vx) b.vx += 2 * br.vx;
           } else {
-            b.vy = -b.vy;
+            // Rebote en cara superior o inferior.
+            if (overlapTop < overlapBottom) {
+              b.y -= overlapTop;
+              b.vy = -Math.abs(b.vy);
+            } else {
+              b.y += overlapBottom;
+              b.vy = Math.abs(b.vy);
+            }
+            if (br.vy) b.vy += 2 * br.vy;
           }
+          if (br.motion) normalizeBallVelocity(b);
 
           if (damageBrick(br)) {
             state.bricks.splice(j, 1);
@@ -989,6 +1164,36 @@
         ctx.moveTo(br.x + br.w * 0.3, br.y + 3);
         ctx.lineTo(br.x + br.w * 0.5, br.y + br.h * 0.55);
         ctx.lineTo(br.x + br.w * 0.72, br.y + br.h - 3);
+        ctx.stroke();
+      }
+
+      // Indicador de movimiento: doble flecha tenue en el sentido de la oscilación
+      if (br.motion) {
+        const cx = br.x + br.w / 2;
+        const cy = br.y + br.h / 2 + 1;
+        const len = 7;
+        ctx.strokeStyle = 'rgba(7, 16, 29, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (br.motion.axis === 'x') {
+          ctx.moveTo(cx - len, cy);
+          ctx.lineTo(cx + len, cy);
+          ctx.moveTo(cx - len + 3, cy - 3);
+          ctx.lineTo(cx - len, cy);
+          ctx.lineTo(cx - len + 3, cy + 3);
+          ctx.moveTo(cx + len - 3, cy - 3);
+          ctx.lineTo(cx + len, cy);
+          ctx.lineTo(cx + len - 3, cy + 3);
+        } else {
+          ctx.moveTo(cx, cy - len);
+          ctx.lineTo(cx, cy + len);
+          ctx.moveTo(cx - 3, cy - len + 3);
+          ctx.lineTo(cx, cy - len);
+          ctx.lineTo(cx + 3, cy - len + 3);
+          ctx.moveTo(cx - 3, cy + len - 3);
+          ctx.lineTo(cx, cy + len);
+          ctx.lineTo(cx + 3, cy + len - 3);
+        }
         ctx.stroke();
       }
       ctx.restore();

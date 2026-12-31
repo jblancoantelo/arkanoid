@@ -14,9 +14,21 @@ Disponible como **web estática** y como **APK para Android**.
 - Empiezas con **3 vidas** y una pala de tamaño normal. Si la bola cae por debajo de la pala pierdes una vida; con vidas infinitas activadas reaparece sin descontar.
 - La bola rebota en paredes, ladrillos y pala. El ángulo de salida depende del punto de la pala donde impacta (hasta **60°**) y cada golpe de pala acelera ligeramente la bola, hasta un máximo de **620**.
 - La velocidad base de la bola crece con el nivel: parte de **350** y suma **28 por nivel**, con un tope de **160** extra.
-- Hay **10 diseños de nivel** que se repiten en ciclos. Cada vuelta añade **+1 de dureza** a los ladrillos que tienen vida finita, y la velocidad de la bola sigue aumentando.
+- Hay **16 diseños de nivel** que se repiten en ciclos. Cada vuelta añade **+1 de dureza** a los ladrillos que tienen vida finita, y la velocidad de la bola sigue aumentando.
+- Algunos niveles incorporan **bloques en movimiento** (ver más abajo).
 - Al destruir todos los ladrillos rompibles del nivel se suman **500 puntos** y pasas al siguiente.
 - El juego incluye **vidas infinitas**, **nivel inicial** (1 a 50) y **armas o combos por defecto** para configurar la partida antes de empezar.
+
+## Niveles con bloques en movimiento
+
+Los niveles **12** (Filas que se mecen), **13** (Ascensor Vertical), **15** (Órbita Doble) y **16** (Núcleo Galáctico) tienen filas de ladrillos que no se quedan quietas:
+
+- **Oscilación horizontal**: la fila se mece de izquierda a derecha; en algunos niveles cada fila va desfasada respecto a la anterior, como una ola.
+- **Ascensor vertical**: un bloque de filas sube y baja; los niveles están diseñados para que siempre quede hueco por debajo.
+- La bola rebota teniendo en cuenta el movimiento del ladrillo y mantiene su velocidad; los láseres también alcanzan a los ladrillos móviles.
+- Cada ladrillo en movimiento muestra una pequeña **doble flecha** tenue que indica su dirección.
+
+Niveles nuevos: **11** Cruce de Neones, **12** Filas que se mecen, **13** Ascensor Vertical, **14** Diamante Roto, **15** Órbita Doble y **16** Núcleo Galáctico.
 
 ## Ladrillos y puntuación
 
