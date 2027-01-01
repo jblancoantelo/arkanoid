@@ -31,6 +31,29 @@ Formato de cada entrada:
 
 La entrada **1.0.0** agrupa los commits de la publicación inicial.
 
+## [2027-01-01] — Corregida la compilación del APK con Android SDK 36
+
+| Cambio | Detalle |
+|--------|---------|
+| `android/build.gradle` | Android Gradle Plugin 8.7.2 → 8.9.1, mínimo que exige `androidx.browser:1.9.0` |
+| `android/variables.gradle` | `compileSdkVersion` 35 → 36 para `androidx.browser:1.9.0`; `targetSdkVersion` sigue en 35 |
+| `docs/desarrollo.md` | Requisitos y notas de Android actualizados a la plataforma 36 y AGP 8.9.1 |
+| `CHANGELOG.md` | Nueva entrada para esta versión |
+| `package.json`, `package-lock.json`, `android/app/build.gradle`, `www/index.html` | Versión 1.2.0 → 1.2.1 (`versionName` `1.2.1`, `versionCode` 6 y pie del menú `v1.2.1`) |
+| `www/js/version.js`, `www/version.json`, `www/sw.js`, `www/js/changelog-data.js` | Metadatos, caché del service worker y notas incrustadas regenerados por `npm run bump` |
+
+### Corregido
+- La release del APK fallaba en `:app:checkDebugAarMetadata` porque `@capacitor/browser` 8.0.6 arrastra `androidx.browser:browser:1.9.0`, que exige `compileSdk 36` y Android Gradle Plugin 8.9.1 o superior.
+
+### Por qué hacía falta
+- El workflow «Compilar y publicar APK» terminaba en rojo al subir a `main` y no llegaba a crear la release `v1.2.0`.
+
+### Qué se hizo
+- Se subió el Android Gradle Plugin a 8.9.1 (compatible con el wrapper Gradle 8.11.1) y `compileSdk` a 36, manteniendo `minSdk 24` y `targetSdk 35`.
+- Se compiló el APK de depuración en local con `gradlew assembleDebug` y se verificó con `npm run check`.
+
+- Versión **1.2.1**.
+
 ## [2026-12-31] — Nuevos niveles y bloques en movimiento
 
 | Cambio | Detalle |

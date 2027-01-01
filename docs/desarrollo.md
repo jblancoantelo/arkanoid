@@ -5,7 +5,7 @@ Guía técnica de Arkanoid Neon: requisitos, comandos, estructura, compilación 
 ## Requisitos
 
 - **Node.js** 20 o superior (probado con Node 24) y npm.
-- Para compilar Android: **JDK 21**, **Android SDK** con la plataforma **35** y *build-tools* 35, y la variable de entorno `ANDROID_HOME` (o `ANDROID_SDK_ROOT`) apuntando al SDK. Gradle se descarga solo mediante el wrapper incluido.
+- Para compilar Android: **JDK 21**, **Android SDK** con la plataforma **36** y *build-tools* 36, y la variable de entorno `ANDROID_HOME` (o `ANDROID_SDK_ROOT`) apuntando al SDK. Gradle se descarga solo mediante el wrapper incluido.
 
 ## Web
 
@@ -77,7 +77,7 @@ En Linux o macOS, el paso de Gradle equivalente es `cd android && ./gradlew asse
 
 Notas sobre Android:
 
-- Paquete `com.arkanoid.neon`, `minSdk 24`, `compileSdk 35` y `targetSdk 35`.
+- Paquete `com.arkanoid.neon`, `minSdk 24`, `compileSdk 36` y `targetSdk 35`. El plugin `@capacitor/browser` arrastra `androidx.browser:1.9.0`, que exige `compileSdk 36` y Android Gradle Plugin 8.9.1 o superior (`android/build.gradle`).
 - `MainActivity` extiende `BridgeActivity` sin personalizaciones. La app usa el plugin `@capacitor/filesystem` para guardar y leer `arkanoid-config.json` en el directorio `DATA`; en la web, la configuración se descarga o se carga mediante un `<input type="file">`.
 - El APK se firma con la **clave de depuración** de Android: sirve para instalar y probar en cualquier dispositivo, pero para publicar en Google Play hay que generar un *release* firmado con una clave propia (`./gradlew assembleRelease`).
 - Si cambias `www/`, vuelve a ejecutar `npm run apk` para regenerar el APK.
